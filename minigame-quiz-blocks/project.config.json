@@ -1,0 +1,12 @@
+{
+  "description": "脑力碰碰撞：一款动脑规划消除顺序的休闲小游戏",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "game",
+  "libVersion": "latest",
+  "condition": {}
+}
