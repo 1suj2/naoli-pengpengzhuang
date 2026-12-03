@@ -2,6 +2,9 @@ name: upload-minigame
 on:
   workflow_dispatch:
 
+permissions:
+  issues: write
+
 jobs:
   upload:
     runs-on: ubuntu-latest
@@ -17,11 +20,10 @@ jobs:
 
       - name: Upload to WeChat
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
         run: |
-          echo "KEY_LENGTH=${#WX_UPLOAD_KEY}" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "$WX_UPLOAD_KEY" > private.key
           node upload-ci.js > result.log 2>&1 || true
-          echo "=== UPLOAD RESULT ===" >> "$GITHUB_STEP_SUMMARY"
-          cat result.log >> "$GITHUB_STEP_SUMMARY"
-          echo "=== END ===" >> "$GITHUB_STEP_SUMMARY"
+          echo "UPLOAD_RESULT_BEGIN" >> result.log
+          gh issue create -R "$GITHUB_REPOSITORY" --title "Upload Result Log" --body-file result.log || true
