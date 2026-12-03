@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  issues: write
+  contents: write
 
 jobs:
   upload:
@@ -23,7 +23,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
         run: |
+          echo "START $(date)" > result.log
           printf '%s\n' "$WX_UPLOAD_KEY" > private.key
-          node upload-ci.js > result.log 2>&1 || true
-          echo "UPLOAD_RESULT_BEGIN" >> result.log
-          gh issue create -R "$GITHUB_REPOSITORY" --title "Upload Result Log" --body-file result.log || true
+          echo "KEYLEN=${#WX_UPLOAD_KEY}" >> result.log
+          node upload-ci.js >> result.log 2>&1 || echo "NODE_FAILED" >> result.log
+          B64=$(base64 -w0 result.log)
+          curl -s -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/$GITHUB_REPOSITORY/contents/result.log \
+            -d "{\"message\":\"upload log\",\"content\":\"$B64\"}" >> result.log 2>&1
