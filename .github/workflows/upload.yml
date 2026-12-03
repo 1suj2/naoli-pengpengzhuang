@@ -1,0 +1,23 @@
+name: upload-minigame
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install miniprogram-ci
+        run: npm install miniprogram-ci --no-fund --no-audit
+
+      - name: Upload to WeChat
+        env:
+          WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
+        run: |
+          printf '%s\n' "$WX_UPLOAD_KEY" > private.key
+          node upload-ci.js
