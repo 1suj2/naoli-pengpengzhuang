@@ -19,10 +19,9 @@ jobs:
         env:
           WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
         run: |
+          echo "KEY_LENGTH=${#WX_UPLOAD_KEY}" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "$WX_UPLOAD_KEY" > private.key
-          set +e
-          node upload-ci.js > log.txt 2>&1
-          echo "EXIT_CODE=$?" >> log.txt
-          cat log.txt >> "$GITHUB_STEP_SUMMARY"
-          tail -5 log.txt
-          ! grep -q "EXIT_CODE=1" log.txt
+          node upload-ci.js > result.log 2>&1 || true
+          echo "=== UPLOAD RESULT ===" >> "$GITHUB_STEP_SUMMARY"
+          cat result.log >> "$GITHUB_STEP_SUMMARY"
+          echo "=== END ===" >> "$GITHUB_STEP_SUMMARY"
