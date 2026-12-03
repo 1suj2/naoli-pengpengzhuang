@@ -1,35 +1,13 @@
-name: upload-minigame
+name: test
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
-  upload:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install miniprogram-ci
-        run: npm install miniprogram-ci --no-fund --no-audit
-
-      - name: Upload to WeChat
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
+      - name: write file
         run: |
-          echo "START $(date)" > result.log
-          printf '%s\n' "$WX_UPLOAD_KEY" > private.key
-          echo "KEYLEN=${#WX_UPLOAD_KEY}" >> result.log
-          node upload-ci.js >> result.log 2>&1 || echo "NODE_FAILED" >> result.log
-          B64=$(base64 -w0 result.log)
-          curl -s -X PUT \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/$GITHUB_REPOSITORY/contents/result.log \
-            -d "{\"message\":\"upload log\",\"content\":\"$B64\"}" >> result.log 2>&1
+          echo "HELLO FROM ACTIONS $(date)" > probe.txt
+          base64 -w0 probe.txt
